@@ -1,0 +1,38 @@
+
+// This is the command sequence that initialises the ST7789 driver
+
+// Configure ST7789 display
+
+{
+static const uint8_t PROGMEM
+ //updata for BOE1.54ips  WA54BC045C-12S/WA54BC049I-10Z By 乐康显示
+  st7789[] = {
+    20,
+    TFT_SLPOUT, TFT_INIT_DELAY, 255,
+    TFT_COLMOD, 1+TFT_INIT_DELAY, 0x55, 10,
+    TFT_MADCTL, 1, 0x00,
+    TFT_CASET, 4, 0x00, 0x00, 0x00, 0xF0,
+    TFT_PASET, 4, 0x00, 0x00, 0x00, 0xF0,
+
+    ST7789_PORCTRL,5,0x0C,0x0C,0x00,0x33,0x33,
+    ST7789_GCTRL,1,0x35,
+    ST7789_VCOMS,1,0x1F,
+    ST7789_LCMCTRL,1,0X2C,
+    ST7789_VDVVRHEN,1,0x01,
+    ST7789_VRHS,1,0x12,
+    ST7789_VDVSET,1,0x20,
+    ST7789_FRCTR2,1,0x0F,
+    //ST7789_D6H,1,0xA1,
+	  ST7789_PWCTRL1,2,0xA4,0xA1,
+	  ST7789_PVGAMCTRL,14,0xD0,0x08,0x11,0x08,0x0C,0x15,0x39,0x33,0x50,0x36,0x13,0x14,0x29,0x2d,
+    ST7789_NVGAMCTRL,14,0xD0,0x08,0x10,0x08,0x06,0x06,0x39,0x44,0x51,0x0B,0x16,0x14,0x2F,0x31,
+    ST7789_GATECTRL,3,0x1d,0x00,0x00,
+	
+    TFT_INVON, TFT_INIT_DELAY, 10,
+    TFT_NORON, TFT_INIT_DELAY, 10,
+    TFT_DISPON, TFT_INIT_DELAY, 255
+    };
+
+    commandList(st7789);
+}
+// End of ST7789 display configuration

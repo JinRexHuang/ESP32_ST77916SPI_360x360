@@ -1,0 +1,13 @@
+# HTTP 音乐列表：每行一个 http:// URL，空行和 # 开头的行会被忽略。
+# 手机/电脑的 HTTP 服务器目录里放真正的 MP3 文件，文件名建议英文/数字。
+# 修改本文件后执行：
+#   pio run -e esp32s3-n16r8 -t uploadfs --upload-port COM13
+# 然后打开桌面【音乐】应用，点列表里的 [HTTP] 条目即可播放；
+# 一首播完会自动播放下一首，也可以点上一首/下一首。
+http://192.168.137.1:8000/song.mp3
+http://192.168.137.1:8000/bianjin.mp3
+http://192.168.137.1:8000/jinxiuheshan.mp3
+http://192.168.137.1:8000/nashiyu.mp3
+http://192.168.137.1:8000/Otokaze.mp3
+http://192.168.137.1:8000/yebunengmei.mp3
+http://192.168.137.1:8000/Zuayean.mp3

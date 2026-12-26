@@ -1,0 +1,41 @@
+# PlatformIO build cache, downloaded packages and build outputs
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+
+# Typical generated binaries / linker objects (if build_dir is changed into the project)
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.a
+*.d
+*.lst
+*.s19
+
+# IDE local state; keep only the recommended-extensions list
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.code-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets (copy wifi_secrets.example.h -> wifi_secrets.h)
+src/wifi/presenter/wifi_secrets.h
+
+# Local / large / copyrighted audio files. Keep README.txt, playlist.txt and url.txt.
+data/music/*.mp3
+data/music/*.MP3
+data/music/*.flac
+data/music/*.FLAC
+data/music/*.wav
+data/music/*.WAV
+data/music/*.m4a
+data/music/*.aac
+data/music/*.ogg

@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>代码结构与开发指南.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="代码结构与开发指南esp32-s3--st77916-360360--cst9217">代码结构与开发指南：ESP32-S3 + ST77916 360×360 + CST9217</h1>
+<blockquote>
+<p>目的：以后在这个工程上继续开发时，<strong>不用再翻库源码</strong>，看这份就知道
+&quot;哪段代码在哪里、想改某个东西该动哪个文件哪一行、数据是怎么流过去的&quot;。</p>
+<p>所有行号基于当前工程状态（<code>src/main.cpp</code> 543 行）。
+如果你改过文件，行号可能偏移，用文件里的<strong>函数名/宏名</strong>搜索更稳。</p>
+</blockquote>
+<hr>
+<h2 id="0-硬件接线开发前必看">0. 硬件接线（开发前必看）</h2>
+<h3 id="01-屏幕-18pin-fpc-完整定义">0.1 屏幕 18pin FPC 完整定义</h3>
+<blockquote>
+<p>来源：《W180TE010I-18Z 规格书》第 11 页引脚表 + 《接口原理参考》SPI 接法。
+<strong>pin 1 = TE</strong>（FPC 最边上），pin 18 = CTP_INT。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">FPC 脚</th>
+<th>信号</th>
+<th>方向</th>
+<th>功能</th>
+<th>4 线 SPI 下怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>TE</td>
+<td>O（输出）</td>
+<td>防撕裂帧同步</td>
+<td><strong>悬空</strong>（不接任何东西）</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>LEDA</td>
+<td>P</td>
+<td>背光 LED 正极，3.1V</td>
+<td>经驱动/限流电阻接 3V3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>GND</td>
+<td>P</td>
+<td>电源地</td>
+<td><strong>接 GND</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>VCC (VCI)</td>
+<td>P</td>
+<td>电源正极，3.3V</td>
+<td><strong>接 3V3</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>IM0</td>
+<td>I</td>
+<td>接口模式选择</td>
+<td><strong>接 GND（0V）</strong> ⚠️</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>IM2</td>
+<td>I</td>
+<td>接口模式选择</td>
+<td><strong>接 3V3</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>SDA3</td>
+<td>I/O</td>
+<td>QSPI 数据 3</td>
+<td>接 3V3 或悬空</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>SDA2</td>
+<td>I/O</td>
+<td>QSPI 数据 2</td>
+<td>接 3V3 或悬空</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>SDA1</td>
+<td>I/O</td>
+<td>QSPI 数据 1</td>
+<td>接 3V3 或悬空</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>SDA0</td>
+<td>I/O</td>
+<td><strong>4 线 SPI 数据（MOSI）</strong></td>
+<td><strong>接 GPIO11</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>SCK</td>
+<td>I</td>
+<td><strong>SPI 时钟</strong></td>
+<td><strong>接 GPIO12</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>RESET</td>
+<td>I</td>
+<td><strong>复位，低有效</strong></td>
+<td><strong>接 GPIO8</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>CS</td>
+<td>I</td>
+<td><strong>片选，低有效</strong></td>
+<td><strong>接 GPIO10</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>DC</td>
+<td>I</td>
+<td><strong>命令/数据：1=数据 0=命令</strong></td>
+<td><strong>接 GPIO9</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td>CTP_SCL</td>
+<td>I</td>
+<td><strong>触摸 I2C 时钟</strong></td>
+<td><strong>接 GPIO5</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td>CTP_SDA</td>
+<td>I/O</td>
+<td><strong>触摸 I2C 数据</strong></td>
+<td><strong>接 GPIO4</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td>CTP_RST</td>
+<td>I</td>
+<td><strong>触摸复位，低有效</strong></td>
+<td><strong>接 GPIO6</strong>（内部有上拉，也可悬空）</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td>CTP_INT</td>
+<td>I</td>
+<td><strong>触摸中断，低有效</strong></td>
+<td><strong>接 GPIO14</strong></td>
+</tr>
+</tbody>
+</table>
+<p>接口模式（ST77916 手册 6.2 节）：</p>
+<table>
+<thead>
+<tr>
+<th>IM2</th>
+<th>IM1</th>
+<th>IM0</th>
+<th>模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>3 线 9bit 串行</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>QSPI</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td><strong>0</strong></td>
+<td><strong>4 线 8bit 串行 SPI</strong> ← 本项目</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>80-8bit 并行</td>
+</tr>
+</tbody>
+</table>
+<p>面板只引出 IM0/IM2，IM1 在屏内固定。<strong>外部只需 IM2=3V3、IM0=GND。</strong></p>
+<h3 id="02-转接板fpc-18p">0.2 转接板（FPC-18P）</h3>
+<p>本项目用的是<strong>纯机械转接板</strong>：只有 FPC 座 + 18 个焊盘/排针，<strong>没有任何元件</strong>。</p>
+<p>使用前必须做三件事：</p>
+<ol>
+<li><strong>认方向</strong>：FPC 金手指端有 <code>1</code> 丝印或箭头；转接板 FPC 座旁有 <code>1</code> 或方焊盘。</li>
+<li><strong>认正反面</strong>：0.5mm FPC 座分&quot;上接/下接&quot;，插反会让 1 脚跑到 18 脚那侧。</li>
+<li><strong>万用表确认</strong>：转接板 1 脚 ↔ FPC 1 脚、4 ↔ 4、3 ↔ 3。有一条不通就是没插到底/插反。</li>
+</ol>
+<blockquote>
+<p>容易忽略：即使错位一格，LEDA 也可能正好压在 VCC 焊盘上而&quot;点亮背光&quot;，
+所以<strong>背光亮不能证明对齐</strong>，必须逐点确认。</p>
+</blockquote>
+<h3 id="03-与-esp32-s3-wroom-1-n16r8-的完整接线">0.3 与 ESP32-S3-WROOM-1-N16R8 的完整接线</h3>
+<p><strong>显示屏（8 根）</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">屏脚</th>
+<th>信号</th>
+<th>ESP32-S3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">4</td>
+<td>VCC</td>
+<td><strong>3V3</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>GND</td>
+<td><strong>GND</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td>SCK</td>
+<td><strong>GPIO12</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>SDA0 / MOSI</td>
+<td><strong>GPIO11</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td>CS</td>
+<td><strong>GPIO10</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td>DC</td>
+<td><strong>GPIO9</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>RESET</td>
+<td><strong>GPIO8</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>LEDA</td>
+<td><strong>3V3</strong>（应串 5.1Ω）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>模式脚（5 根）</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">屏脚</th>
+<th>接到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">5 (IM0)</td>
+<td><strong>GND</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">6 (IM2)</td>
+<td><strong>3V3</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">7 / 8 / 9 (SDA3/2/1)</td>
+<td><strong>3V3</strong>（或悬空）</td>
+</tr>
+<tr>
+<td style="text-align:right">1 (TE)</td>
+<td><strong>悬空</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>触摸（4 根）</strong></p>
+<p>| 屏脚 | 信号 | ESP32-S3 |
+|---<img class="emoji" alt="neutral_face" src="data:image/png;base64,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" />---|---|MarkdownMarkdown
+| 15 | CTP_SCL | <strong>GPIO5</strong> |
+| 16 | CTP_SDA | <strong>GPIO4</strong> |
+| 17 | CTP_RST | <strong>GPIO6</strong> |
+| 18 | CTP_INT | <strong>GPIO14</strong> |</p>
+<p>合计 <strong>17 根线</strong>（屏 8 + 模式 5 + 触摸 4），其中 3V3 一共要给 4/6/7/8/9 + LEDA 六个点。</p>
+<h3 id="04-上电前自检万用表">0.4 上电前自检（万用表）</h3>
+<table>
+<thead>
+<tr>
+<th>测点</th>
+<th>应该是</th>
+<th>不对说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>转接板 4 脚 对 3 脚</td>
+<td><strong>3.2~3.3V</strong></td>
+<td>供电没到</td>
+</tr>
+<tr>
+<td>转接板 5 脚 对 3 脚</td>
+<td><strong>0V</strong></td>
+<td>接成了 3V3 → 屏变并行模式，全黑</td>
+</tr>
+<tr>
+<td>转接板 6 脚 对 3 脚</td>
+<td><strong>3.2~3.3V</strong></td>
+<td>没接 → 模式不确定</td>
+</tr>
+<tr>
+<td>转接板 12 脚 对 3 脚</td>
+<td><strong>≈3.2V</strong></td>
+<td>0V → 复位被按住，屏不工作</td>
+</tr>
+<tr>
+<td>3V3 对 GND（断电测电阻）</td>
+<td>几十 kΩ 以上</td>
+<td>接近 0Ω → 短路，会不停复位</td>
+</tr>
+</tbody>
+</table>
+<h3 id="05-供电与背光">0.5 供电与背光</h3>
+<ul>
+<li>屏逻辑电流约 30mA，背光约 60mA（3 颗白光 LED 并联，Vf≈3.1V）。</li>
+<li>整机峰值 ≈ 450mA，用 USB 5V 供电，别从 3V3 引脚倒灌。</li>
+<li><strong>LEDA 不能直接由 GPIO 驱动</strong>（GPIO 只有 40mA 且无限流）：
+<ul>
+<li>有原厂转接板：BL 直接接 GPIO7，<strong>高电平点亮</strong>；</li>
+<li>裸 FPC：P-MOS(AO3401)+5.1Ω，栅极经 1k 接 GPIO7，<strong>低电平点亮</strong>（此时把
+<code>User_Setup.h</code> 的 <code>TFT_BACKLIGHT_ON</code> 改成 <code>LOW</code>）；</li>
+<li>什么都没有：临时 3V3 直连可以点亮，但<strong>只能短时验证</strong>，长期过流会伤背光。</li>
+</ul>
+</li>
+</ul>
+<h3 id="06-为什么选这些-gpio">0.6 为什么选这些 GPIO</h3>
+<table>
+<thead>
+<tr>
+<th>避开</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPIO26–37</td>
+<td>16MB Flash + PSRAM 占用，绝对不能碰</td>
+</tr>
+<tr>
+<td>GPIO19 / 20</td>
+<td>USB D-/D+</td>
+</tr>
+<tr>
+<td>GPIO43 / 44</td>
+<td>UART0（串口打印）</td>
+</tr>
+<tr>
+<td>GPIO0 / 3 / 45 / 46</td>
+<td>strapping 脚，上电电平影响启动</td>
+</tr>
+<tr>
+<td>GPIO48 / 38</td>
+<td>DevKitC-1 板载 RGB LED</td>
+</tr>
+</tbody>
+</table>
+<p>GPIO10/11/12 恰好是 ESP32-S3 的 <strong>FSPI(SPI2) 原生 IO_MUX 引脚</strong>，80MHz 信号最好。</p>
+<hr>
+<h2 id="1-工程目录总览">1. 工程目录总览</h2>
+<pre class="hljs"><code><div>F:\ESP32-屏幕调试\ESP32S3-ST77916SPI_1.8inch_Circle_360x360_LVGL\
+│
+├── platformio.ini              ★ 工程配置：4 个编译环境、板卡、Flash、依赖
+├── README.md                     工程说明 + 引脚依据 + 设计选择
+├── 搭建步骤.md                    从零搭建的 15 个步骤（接线/供电/自检/排错）
+├── 调试全记录.md                  9 个坑的完整复盘（问题→原因→修复）
+├── 代码结构与开发指南.md          ← 本文
+│
+├── src\
+│   └── main.cpp                ★ 唯一业务代码：显示/触摸/LVGL/诊断/点屏测试
+│
+├── include\                       （空，预留：放自己的头文件）
+├── lib\
+│   ├── TFT_eSPI\               ★ 显示驱动库（2.5.43，已打 2 个补丁）
+│   └── lvgl\                   ★ GUI 库（8.3.11，lv_conf.h 已改）
+├── test\                       （空，PlatformIO 单元测试目录）
+│
+└── .pio\                       编译产物 + 未内置的库
+    ├── build\&lt;env&gt;\            firmware.elf / .bin / .map ← 崩溃时用来 addr2line
+    └── libdeps\&lt;env&gt;\
+        └── SensorLib\          ★ 触摸驱动库（0.2.6，未内置，删 .pio 会重新下载）
+</div></code></pre>
+<p><strong>要点</strong></p>
+<ul>
+<li><code>lib/TFT_eSPI</code> 和 <code>lib/lvgl</code> 是<strong>工程内置</strong>的，不会被 PlatformIO 覆盖，
+原厂补丁（ST77916 初始化序列、S3 的 SPI 修复、lv_conf）都在里面。</li>
+<li><code>SensorLib</code> 是<strong>从网络下载</strong>的，放在 <code>.pio/libdeps/&lt;env&gt;/</code>。删掉 <code>.pio</code> 会丢，但会自动重下，
+它没有需要保留的改动。</li>
+</ul>
+<hr>
+<h2 id="2-编译环境与代码分支">2. 编译环境与代码分支</h2>
+<p><code>platformio.ini</code> 里定义了 4 个环境，它们<strong>共用同一份 <code>src/main.cpp</code></strong>，
+靠预定义宏切换进去的代码分支：</p>
+<table>
+<thead>
+<tr>
+<th>环境</th>
+<th>宏</th>
+<th>进入 main.cpp 的哪一段</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esp32s3-n16r8</code></td>
+<td>无</td>
+<td>第 67 行之后（正常固件）</td>
+<td>正式使用，LVGL widgets，<strong>80MHz</strong></td>
+</tr>
+<tr>
+<td><code>esp32s3-n16r8-40m</code></td>
+<td><code>SPI_FREQUENCY=40000000</code></td>
+<td>同上</td>
+<td>同上但 <strong>40MHz</strong>（80MHz 花屏时用）</td>
+</tr>
+<tr>
+<td><code>esp32s3-n16r8-bringup</code></td>
+<td><code>BRINGUP_TEST</code></td>
+<td>第 372~396 行的 <code>bringupTest()</code></td>
+<td>点屏自检（10MHz）</td>
+</tr>
+<tr>
+<td><code>esp32s3-n16r8-diag</code></td>
+<td><code>DIAG_MODE</code></td>
+<td>第 209~364 行</td>
+<td>打印引脚 + 软件模拟 SPI 读 ID</td>
+</tr>
+<tr>
+<td><code>esp32s3-n16r8-min</code></td>
+<td><code>MINIMAL_TEST</code></td>
+<td>第 1~65 行</td>
+<td>裸板测试（无屏无 LVGL）</td>
+</tr>
+</tbody>
+</table>
+<p><code>main.cpp</code> 的整体骨架：</p>
+<pre class="hljs"><code><div>第   1 行  #ifdef MINIMAL_TEST
+第  21 行      out()            多串口打印辅助
+第  34 行      setup()          只打印芯片信息，GPIO7 每秒翻转
+第  58 行      loop()
+第  67 行  #else  ←────────────────── 正常固件从这里开始
+第  69 行      #include &lt;lvgl.h&gt; / &lt;TFT_eSPI.h&gt; / TouchDrvCSTXXX.hpp ...
+第  78 行      引脚定义（SENSOR_SDA/SCL/IRQ/RST）
+第 100 行      屏幕尺寸、LVGL 缓冲、tft 对象
+第 111 行      my_disp_flush()   ★ 显示刷新回调
+第 167 行      my_touchpad_read()★ 触摸读取回调
+第 209 行  #ifdef DIAG_MODE       诊断代码（bit-bang SPI 读 ID）
+第 372 行  #ifdef BRINGUP_TEST    点屏测试
+第 398 行      setup()            ★ 初始化总入口
+第 537 行      loop()             lv_timer_handler()
+第 543 行  #endif  // !MINIMAL_TEST
+</div></code></pre>
+<hr>
+<h2 id="3-srcmaincpp-逐段地图">3. <code>src/main.cpp</code> 逐段地图</h2>
+<h3 id="31-引脚与全局对象第-78108-行">3.1 引脚与全局对象（第 78~108 行）</h3>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>内容</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>78~93</td>
+<td><code>SENSOR_SDA=4</code> <code>SENSOR_SCL=5</code> <code>SENSOR_IRQ=14</code> <code>SENSOR_RST=6</code></td>
+<td><strong>触摸 4 根线</strong>，改这里即可换脚</td>
+</tr>
+<tr>
+<td>100~102</td>
+<td><code>screenWidth/Height = 360</code></td>
+<td>屏分辨率</td>
+</tr>
+<tr>
+<td>104~105</td>
+<td><code>static lv_color_t buf[360*360/10]</code></td>
+<td>LVGL 绘制缓冲，约 <strong>26KB</strong>（内部 RAM）</td>
+</tr>
+<tr>
+<td>107</td>
+<td><code>TFT_eSPI tft = TFT_eSPI(360, 360)</code></td>
+<td>显示对象；其引脚来自 <code>User_Setup.h</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-显示刷新回调-my_disp_flush第-111-行">3.2 显示刷新回调 <code>my_disp_flush()</code>（第 111 行）</h3>
+<pre class="hljs"><code><div>tft.<span class="hljs-built_in">startWrite</span>();                              <span class="hljs-comment">// 拉低 CS，开 SPI 事务</span>
+tft.<span class="hljs-built_in">setAddrWindow</span>(area-&gt;x1, area-&gt;y1, w, h);   <span class="hljs-comment">// 发 0x2A/0x2B 设置窗口</span>
+tft.<span class="hljs-built_in">pushColors</span>((<span class="hljs-type">uint16_t</span>*)&amp;color_p-&gt;full, w*h, <span class="hljs-literal">true</span>); <span class="hljs-comment">// 连续写像素</span>
+tft.<span class="hljs-built_in">endWrite</span>();                                <span class="hljs-comment">// 释放</span>
+<span class="hljs-built_in">lv_disp_flush_ready</span>(disp_drv);                 <span class="hljs-comment">// 告诉 LVGL 刷完了</span>
+</div></code></pre>
+<p><strong>性能瓶颈就在这里</strong>：<code>pushColors</code> 是<strong>阻塞</strong>的，360×360 全屏 = 259200 字节，
+80MHz SPI 理论 26ms → 上限约 30fps。实测局部刷新更快。</p>
+<p>想提速的三个方向（按性价比）：</p>
+<ol>
+<li>降低刷新区域（LVGL 本来就会按脏矩形刷，别整屏重绘）；</li>
+<li><code>pushColors</code> 换成 DMA（TFT_eSPI 在 ESP32 上有 <code>initDMA()</code> / <code>pushPixelsDMA()</code>）；</li>
+<li>降 SPI 到 40MHz（杜邦线太长时 80MHz 反而因重传变慢）。</li>
+</ol>
+<p><strong>DMA 刷屏改法（需实测，先备份原函数）</strong></p>
+<p><code>setup()</code> 里 <code>tft.begin()</code> 之后加一行 <code>tft.initDMA();</code>：</p>
+<pre class="hljs"><code><div><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">my_disp_flush</span><span class="hljs-params">(<span class="hljs-type">lv_disp_drv_t</span> *disp_drv, <span class="hljs-type">const</span> <span class="hljs-type">lv_area_t</span> *area, <span class="hljs-type">lv_color_t</span> *color_p)</span>
+</span>{
+    <span class="hljs-type">uint32_t</span> w = (area-&gt;x2 - area-&gt;x1 + <span class="hljs-number">1</span>);
+    <span class="hljs-type">uint32_t</span> h = (area-&gt;y2 - area-&gt;y1 + <span class="hljs-number">1</span>);
+
+    tft.<span class="hljs-built_in">startWrite</span>();
+    tft.<span class="hljs-built_in">setAddrWindow</span>(area-&gt;x1, area-&gt;y1, w, h);
+    tft.<span class="hljs-built_in">pushPixelsDMA</span>((<span class="hljs-type">uint16_t</span> *)&amp;color_p-&gt;full, w * h);   <span class="hljs-comment">// 异步推屏</span>
+    tft.<span class="hljs-built_in">endWrite</span>();                                          <span class="hljs-comment">// 内部会 dmaWait()</span>
+
+    <span class="hljs-built_in">lv_disp_flush_ready</span>(disp_drv);
+}
+</div></code></pre>
+<blockquote>
+<p>注意：DMA 路径可能<strong>不做字节交换</strong>，如果颜色变成&quot;红蓝互换/怪色&quot;，
+要么改回 <code>pushColors()</code>，要么在 LVGL 侧用 <code>LV_COLOR_16_SWAP</code> 调整。
+改之前先确认没有花屏，再谈性能。</p>
+</blockquote>
+<h3 id="33-触摸读取回调-my_touchpad_read第-167-行">3.3 触摸读取回调 <code>my_touchpad_read()</code>（第 167 行）</h3>
+<p>当前逻辑（已针对&quot;I2C 无上拉&quot;优化）：</p>
+<pre class="hljs"><code><div>1. 读 CTP_INT
+2. 如果 INT 曾经变低过（说明 INT 是接好的）且现在是高 → 直接返回&quot;未按下&quot;，不碰 I2C
+3. 如果处于失败退避窗口（100ms）→ 返回&quot;未按下&quot;
+4. touch.getPoint(x, y, ...) 读坐标
+   成功 → LV_INDEV_STATE_PR + 坐标
+   失败 → LV_INDEV_STATE_REL + 退避 100ms
+</div></code></pre>
+<blockquote>
+<p>第 126 行还有一段被注释掉的旧版回调（基于 <code>tft.getTouch()</code> 的电阻屏写法），
+那个是原厂模板遗留，<strong>不要用</strong>。</p>
+</blockquote>
+<h3 id="34-setup第-398-行初始化顺序">3.4 <code>setup()</code>（第 398 行）——初始化顺序</h3>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>操作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>Serial.begin(115200)</code></td>
+<td>走 UART0（COM 口）</td>
+</tr>
+<tr>
+<td>407~410</td>
+<td><code>#ifdef DIAG_MODE → diagRun()</code></td>
+<td>诊断模式在这里就结束，不返回值</td>
+</tr>
+<tr>
+<td>412~416</td>
+<td><code>#ifdef BRINGUP_TEST → tft.begin() + bringupTest()</code></td>
+<td>点屏模式</td>
+</tr>
+<tr>
+<td>420~425</td>
+<td>拉低/释放 <code>SENSOR_RST</code></td>
+<td>触摸复位（低 30ms，高 50ms）</td>
+</tr>
+<tr>
+<td>429~430</td>
+<td><code>Wire.begin(4, 5, 100000)</code> / <code>Wire.setTimeOut(20)</code></td>
+<td>I2C 初始化</td>
+</tr>
+<tr>
+<td>433</td>
+<td><code>pinMode(SENSOR_IRQ, INPUT_PULLUP)</code></td>
+<td>INT 输入</td>
+</tr>
+<tr>
+<td>436</td>
+<td><code>SensorWireHelper::dumpDevices(Wire)</code></td>
+<td><strong>打印 I2C 扫描表</strong>，找 0x5A</td>
+</tr>
+<tr>
+<td>444</td>
+<td><code>touch.begin(Wire, 0x5A, SDA, SCL)</code></td>
+<td>触摸初始化</td>
+</tr>
+<tr>
+<td>481</td>
+<td><code>attachInterrupt(IRQ, ...)</code></td>
+<td>触摸中断（当前只置标志，未参与判断）</td>
+</tr>
+<tr>
+<td>486</td>
+<td><code>lv_init()</code></td>
+<td>LVGL 初始化</td>
+</tr>
+<tr>
+<td>488~489</td>
+<td><code>tft.begin()</code> / <code>tft.setRotation(0)</code></td>
+<td>显示初始化（发 ST77916 初始化序列）</td>
+</tr>
+<tr>
+<td>507</td>
+<td><code>lv_disp_drv_register(&amp;disp_drv)</code></td>
+<td>注册显示驱动</td>
+</tr>
+<tr>
+<td>514</td>
+<td><code>lv_indev_drv_register(&amp;indev_drv)</code></td>
+<td>注册触摸输入</td>
+</tr>
+<tr>
+<td>527</td>
+<td><code>lv_demo_widgets()</code></td>
+<td><strong>★ 换成你自己的界面</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-loop第-537-行">3.5 <code>loop()</code>（第 537 行）</h3>
+<pre class="hljs"><code><div><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">loop</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-built_in">lv_timer_handler</span>();   <span class="hljs-comment">// 跑 LVGL 定时器/渲染</span>
+    <span class="hljs-built_in">delay</span>(<span class="hljs-number">5</span>);
+}
+</div></code></pre>
+<blockquote>
+<p>想让触摸更跟手，可以把 <code>delay(5)</code> 降到 <code>delay(2)</code>；想省电可以加大到 <code>delay(10)</code>。</p>
+</blockquote>
+<hr>
+<h2 id="4-显示驱动链路tft_espi">4. 显示驱动链路（TFT_eSPI）</h2>
+<h3 id="41-调用层次">4.1 调用层次</h3>
+<pre class="hljs"><code><div>你自己的代码
+   └─ tft.fillScreen() / drawString() / pushImage() ...        TFT_eSPI.cpp
+        └─ setAddrWindow()  第 3343 行  发 0x2A/0x2B
+        └─ pushColors()     第 3850/3864 行  发 0x2C + 连续像素
+             └─ writecommand() 第 980 行 / writedata() 第 1043 行
+                  └─ begin_tft_write() 第 74 行  CS_L + SPI 寄存器
+                       └─ Arduino SPI (SPI2 / FSPI) → GPIO11/12 → ST77916
+</div></code></pre>
+<h3 id="42-关键文件与位置">4.2 关键文件与位置</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+<th>你会改它吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/TFT_eSPI/User_Setup.h</code></td>
+<td><strong>★ 引脚、频率、驱动型号、分辨率、反相、颜色顺序</strong></td>
+<td><strong>经常</strong></td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/User_Setup_Select.h</code></td>
+<td>决定用哪个 setup 文件（第几行 include <code>User_Setup.h</code>）</td>
+<td>一般不动</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_Drivers/ST7796_Init.h</code></td>
+<td><strong>★ ST77916 的 425 行初始化序列</strong>（原厂改的）</td>
+<td>换屏/换供应商时才动</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_Drivers/ST7796_Defines.h</code></td>
+<td>MADCTL/命令码定义</td>
+<td>很少</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_Drivers/ST7796_Rotation.h</code></td>
+<td>四个方向的 MADCTL</td>
+<td>很少</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/Processors/TFT_eSPI_ESP32_S3.h</code></td>
+<td><strong>★ 已修 <code>SPI_PORT = 2</code></strong>（SPI 寄存器基址）</td>
+<td><strong>别改回去</strong></td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/Processors/TFT_eSPI_ESP32.h</code></td>
+<td>ESP32 平台实现</td>
+<td>不动</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_eSPI.cpp</code></td>
+<td>核心实现（约 3900 行）</td>
+<td>一般不动</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_eSPI.h</code></td>
+<td>类声明 + 处理器选择</td>
+<td>一般不动</td>
+</tr>
+<tr>
+<td><code>lib/TFT_eSPI/TFT_config.h</code></td>
+<td><strong>ESP-IDF 专用</strong>配置，Arduino 下不生效</td>
+<td>不用管</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-为什么用-st7796_driver-驱动-st77916">4.3 为什么用 <code>ST7796_DRIVER</code> 驱动 ST77916</h3>
+<p>TFT_eSPI <strong>没有 ST77916 驱动</strong>。原厂的做法是：</p>
+<ol>
+<li><code>User_Setup.h</code> 第 59 行仍然 <code>#define ST7796_DRIVER</code>；</li>
+<li>但把 <code>TFT_Drivers/ST7796_Init.h</code> <strong>整体换成 ST77916 的初始化序列</strong>
+（文件开头注释：<code>ST77916_Truly 1.8'' 360x360 initial code_V1.0_20241025</code>）；</li>
+<li>分辨率覆盖成 360×360（第 88/91 行）。</li>
+</ol>
+<p>ST77916 和 ST7796 的核心命令（0x2A/0x2B/0x2C/0x36/0x21…）兼容，所以能这么&quot;借壳&quot;。</p>
+<blockquote>
+<p>⚠️ 一旦把 <code>lib/TFT_eSPI</code> 换成官方原版，<code>ST7796_Init.h</code> 会变回 ST7796 的初始化序列，
+<strong>屏会不亮或花屏</strong>。这是最容易踩的坑。</p>
+</blockquote>
+<h3 id="44-常见显示配置在哪改">4.4 常见显示配置在哪改</h3>
+<table>
+<thead>
+<tr>
+<th>想改什么</th>
+<th>文件:行</th>
+<th>当前值</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MOSI / SDA0</td>
+<td><code>User_Setup.h:177</code></td>
+<td><code>11</code></td>
+<td>对应屏 10 脚</td>
+</tr>
+<tr>
+<td>SCK</td>
+<td><code>User_Setup.h:178</code></td>
+<td><code>12</code></td>
+<td>屏 11 脚</td>
+</tr>
+<tr>
+<td>CS</td>
+<td><code>User_Setup.h:180</code></td>
+<td><code>10</code></td>
+<td>屏 13 脚</td>
+</tr>
+<tr>
+<td>DC</td>
+<td><code>User_Setup.h:181</code></td>
+<td><code>9</code></td>
+<td>屏 14 脚</td>
+</tr>
+<tr>
+<td>RESET</td>
+<td><code>User_Setup.h:182</code></td>
+<td><code>8</code></td>
+<td>屏 12 脚；<code>-1</code> 表示不接</td>
+</tr>
+<tr>
+<td>背光</td>
+<td><code>User_Setup.h:132</code></td>
+<td><code>7</code>（<code>TFT_BACKLIGHT_ON HIGH</code>）</td>
+<td>屏 2 脚经驱动</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td><code>User_Setup.h:176</code></td>
+<td><code>-1</code></td>
+<td>4 线 SPI 不读</td>
+</tr>
+<tr>
+<td><strong>SPI 频率</strong></td>
+<td><code>User_Setup.h:375~377</code></td>
+<td>默认 <code>80MHz</code>，可被 <code>-DSPI_FREQUENCY</code> 覆盖</td>
+<td>花屏就降到 40MHz</td>
+</tr>
+<tr>
+<td>分辨率</td>
+<td><code>User_Setup.h:88/91</code></td>
+<td><code>360 × 360</code></td>
+<td></td>
+</tr>
+<tr>
+<td>颜色顺序</td>
+<td><code>User_Setup.h:76</code></td>
+<td><code>TFT_RGB</code></td>
+<td>红蓝反了改 <code>TFT_BGR</code></td>
+</tr>
+<tr>
+<td>反相</td>
+<td><code>User_Setup.h:116</code></td>
+<td><code>TFT_INVERSION_ON</code></td>
+<td>黑变白就切 OFF</td>
+</tr>
+<tr>
+<td>旋转</td>
+<td><code>src/main.cpp:489</code></td>
+<td><code>tft.setRotation(0)</code></td>
+<td>0~3</td>
+</tr>
+<tr>
+<td>初始化序列</td>
+<td><code>ST7796_Init.h</code> 全文</td>
+<td>原厂 425 行</td>
+<td>换屏才动</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5-触摸驱动链路sensorlib--cst9217">5. 触摸驱动链路（SensorLib + CST9217）</h2>
+<h3 id="51-调用层次">5.1 调用层次</h3>
+<pre class="hljs"><code><div>my_touchpad_read()  (main.cpp:167)
+   └─ touch.getPoint(x, y, max_points)      SensorLib 的 TouchDrvCSTXXX.hpp（封装层）
+        └─ TouchDrvCST92xx::getPoint()      src/touch/TouchDrvCST92xx.cpp:92
+             └─ readReg / writeReg          src/TouchDrvInterface.hpp
+                  └─ Arduino Wire (I2C0) → GPIO4/5 → CST9217 (0x5A)
+</div></code></pre>
+<h3 id="52-关键文件与位置">5.2 关键文件与位置</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/TouchDrvCSTXXX.hpp</code></td>
+<td><strong>★ 对外接口类 <code>TouchDrvCST92xx</code></strong>（begin / getPoint / setPins / reset / sleep / setSwapXY / setMirrorXY / getModelName）</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/touch/TouchDrvCST92xx.cpp</code></td>
+<td>CST92xx 具体实现：<code>begin()</code> 第 62 行、<strong><code>getPoint()</code> 第 92 行</strong>、睡眠/唤醒</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/touch/TouchDrvCST92xx.h</code></td>
+<td>类定义</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/REG/CSTxxxConstants.h</code></td>
+<td><strong>寄存器常量</strong>（<code>CST92XX_REG_*</code>）</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/REG/CST9xxConstants.h</code></td>
+<td>CST9xx 系列常量</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/touch/TouchClassCST816.cpp</code></td>
+<td>同库里的另一款 CST816 驱动（本项目不用）</td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/SensorWireHelper.h/.cpp</code></td>
+<td><code>dumpDevices()</code> = I2C 扫描表；<code>regdump()</code></td>
+</tr>
+<tr>
+<td><code>.pio/libdeps/&lt;env&gt;/SensorLib/src/SensorCommon.tpp</code></td>
+<td>通用 I2C 读写、引脚管理</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注意</strong>：SensorLib 不在 <code>lib/</code> 里，每个 env 各有一份。
+想看源码就打开 <code>.pio/libdeps/esp32s3-n16r8/SensorLib/</code>。</p>
+</blockquote>
+<h3 id="53-cst9217-关键参数来自数据手册">5.3 CST9217 关键参数（来自数据手册）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I2C 7bit 地址</td>
+<td><strong>0x5A</strong>（手册写 0xB4/0xB5 是 8bit 形式）</td>
+</tr>
+<tr>
+<td>速率</td>
+<td>50k~400k，本项目用 <strong>100k</strong></td>
+</tr>
+<tr>
+<td>RSTn</td>
+<td>低有效，<strong>内部有上拉</strong>，可悬空</td>
+</tr>
+<tr>
+<td>INT</td>
+<td>低有效，有触摸时拉低</td>
+</tr>
+<tr>
+<td>内部上拉</td>
+<td>可配置 5kΩ 内部上拉（省外部电阻，但需要先能通信才能配置）</td>
+</tr>
+<tr>
+<td>工作电流 / 睡眠</td>
+<td>≈1.3mA / ≈3.4µA</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-触摸开发常见操作">5.4 触摸开发常见操作</h3>
+<table>
+<thead>
+<tr>
+<th>想改什么</th>
+<th>位置</th>
+<th>写法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换 I2C 引脚</td>
+<td><code>main.cpp:78~93</code> 的 <code>SENSOR_SDA/SCL</code></td>
+<td>改完重新编译</td>
+</tr>
+<tr>
+<td>换 RST/INT</td>
+<td>同上 <code>SENSOR_RST/IRQ</code></td>
+<td></td>
+</tr>
+<tr>
+<td>调 I2C 速率</td>
+<td><code>main.cpp:429</code></td>
+<td><code>Wire.begin(SDA, SCL, 400000)</code></td>
+</tr>
+<tr>
+<td>坐标方向反了</td>
+<td><code>main.cpp</code> 触摸初始化后</td>
+<td><code>touch.setSwapXY(true)</code> / <code>touch.setMirrorXY(true, true)</code></td>
+</tr>
+<tr>
+<td>坐标范围</td>
+<td>同上</td>
+<td><code>touch.setMaxCoordinates(360, 360)</code></td>
+</tr>
+<tr>
+<td>多点触摸</td>
+<td><code>getPoint(x, y, touch.getSupportTouchPoint())</code></td>
+<td><code>x[]/y[]</code> 数组里是各点坐标</td>
+</tr>
+<tr>
+<td>进睡眠省电</td>
+<td><code>touch.sleep()</code> / <code>touch.reset()</code> 唤醒</td>
+<td></td>
+</tr>
+<tr>
+<td>读到的型号</td>
+<td><code>touch.getModelName()</code></td>
+<td>串口打印</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="6-lvgl-集成">6. LVGL 集成</h2>
+<h3 id="61-关键文件">6.1 关键文件</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/lvgl/lv_conf.h</code></td>
+<td><strong>★ LVGL 全部配置</strong>（颜色深度、内存、字体、demo 开关）</td>
+</tr>
+<tr>
+<td><code>lib/lvgl/src/</code></td>
+<td>LVGL 源码（core / draw / widgets / extra / font / hal / misc）</td>
+</tr>
+<tr>
+<td><code>lib/lvgl/demos/</code></td>
+<td>官方 demo（widgets / benchmark / music …）</td>
+</tr>
+<tr>
+<td><code>src/main.cpp</code></td>
+<td>显示/输入的对接代码（第 111、167、486~527 行）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-lv_confh-当前关键项">6.2 <code>lv_conf.h</code> 当前关键项</h3>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>配置</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>27</td>
+<td><code>LV_COLOR_DEPTH</code></td>
+<td><code>16</code></td>
+<td>RGB565，和 <code>pushColors</code> 匹配，别改</td>
+</tr>
+<tr>
+<td>52</td>
+<td><code>LV_MEM_SIZE</code></td>
+<td><code>48KB</code></td>
+<td>widgets demo 够用；界面复杂了要加大</td>
+</tr>
+<tr>
+<td>88</td>
+<td><code>LV_TICK_CUSTOM</code></td>
+<td><code>1</code></td>
+<td>用 <code>millis()</code> 做心跳</td>
+</tr>
+<tr>
+<td>233</td>
+<td><code>LV_USE_LOG</code></td>
+<td><code>0</code></td>
+<td>调试时可改 1</td>
+</tr>
+<tr>
+<td>282</td>
+<td><code>LV_USE_PERF_MONITOR</code></td>
+<td><code>1</code></td>
+<td>屏幕左下角显示 FPS/CPU ← <strong>卡顿时看这个</strong></td>
+</tr>
+<tr>
+<td>367/402</td>
+<td><code>LV_FONT_MONTSERRAT_14</code> / <code>LV_FONT_DEFAULT</code></td>
+<td>开 / 14 号</td>
+<td>默认西文字体</td>
+</tr>
+<tr>
+<td>752</td>
+<td><code>LV_USE_DEMO_WIDGETS</code></td>
+<td><code>1</code></td>
+<td>关掉可省 Flash</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-换成自己的界面">6.3 换成自己的界面</h3>
+<p><code>main.cpp:527</code>：</p>
+<pre class="hljs"><code><div><span class="hljs-built_in">lv_demo_widgets</span>();          <span class="hljs-comment">// ← 删掉这行，换成你自己的</span>
+</div></code></pre>
+<p>最简单的例子：</p>
+<pre class="hljs"><code><div><span class="hljs-type">lv_obj_t</span> *label = <span class="hljs-built_in">lv_label_create</span>(<span class="hljs-built_in">lv_scr_act</span>());
+<span class="hljs-built_in">lv_label_set_text</span>(label, <span class="hljs-string">&quot;Hello&quot;</span>);
+<span class="hljs-built_in">lv_obj_align</span>(label, LV_ALIGN_CENTER, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>);
+</div></code></pre>
+<h3 id="64-显示中文">6.4 显示中文</h3>
+<p>LVGL 自带字体没有中文，三种做法：</p>
+<ol>
+<li><strong>在线转换</strong>：把需要的汉字用 LVGL 官方字体转换工具生成 <code>.c</code>，<code>lv_font_t</code> 声明后
+<code>lv_obj_set_style_text_font(label, &amp;my_font, 0)</code>；</li>
+<li><strong>字体文件 + FS</strong>：把 <code>.ttf/.bin</code> 放 SPIFFS/SD，用 <code>lv_font_load()</code>（需开 <code>LV_USE_FS_*</code> 和
+<code>LV_USE_TINY_TTF</code>）；</li>
+<li><strong>把字画成图片</strong>（最少字时最省事）。</li>
+</ol>
+<hr>
+<h2 id="7-数据流总图">7. 数据流总图</h2>
+<pre class="hljs"><code><div>┌──────────────┐   ① 你写的界面代码    ┌──────────────┐
+│  你的应用代码 │ ───────────────────→ │    LVGL      │
+└──────────────┘                       └──────┬───────┘
+                                              │ ② 脏区域 + 像素
+                                              ▼
+                                  my_disp_flush()  (main.cpp:111)
+                                              │
+                                   tft.setAddrWindow() / pushColors()
+                                              │
+                                  TFT_eSPI (lib/TFT_eSPI)
+                                              │  ③ SPI2 (GPIO12/11)
+                                              ▼
+                                        ST77916 → 屏
+
+    手指 → CST9217 → INT 拉低 → my_touchpad_read() (main.cpp:167)
+                                        │  ④ I2C 读坐标 (GPIO4/5, 0x5A)
+                                        ▼
+                                    LVGL 输入设备 → 控件响应
+</div></code></pre>
+<hr>
+<h2 id="8-常见开发任务速查">8. 常见开发任务速查</h2>
+<table>
+<thead>
+<tr>
+<th>我要…</th>
+<th>改哪里</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换显示引脚</td>
+<td><code>lib/TFT_eSPI/User_Setup.h:176~182</code></td>
+<td>避开 GPIO26–37</td>
+</tr>
+<tr>
+<td>换 SPI 频率</td>
+<td>同上第 375 行，或加 <code>-DSPI_FREQUENCY=40000000</code></td>
+<td>花屏就降</td>
+</tr>
+<tr>
+<td>换触摸引脚</td>
+<td><code>src/main.cpp:78~93</code></td>
+<td></td>
+</tr>
+<tr>
+<td>换屏幕方向</td>
+<td><code>src/main.cpp:489</code> <code>tft.setRotation(0..3)</code></td>
+<td></td>
+</tr>
+<tr>
+<td>颜色不对</td>
+<td><code>User_Setup.h:76</code>（RGB/BGR）、<code>:116</code>（反相）</td>
+<td>一次只改一个</td>
+</tr>
+<tr>
+<td>换初始化序列</td>
+<td><code>lib/TFT_eSPI/TFT_Drivers/ST7796_Init.h</code></td>
+<td>换屏才动</td>
+</tr>
+<tr>
+<td>换界面</td>
+<td><code>src/main.cpp:527</code></td>
+<td>删 <code>lv_demo_widgets()</code></td>
+</tr>
+<tr>
+<td>加中文字体</td>
+<td><code>lv_conf.h</code> 开对应 <code>LV_FONT_*</code> + 引入字体 <code>.c</code></td>
+<td></td>
+</tr>
+<tr>
+<td>内存不够</td>
+<td><code>lv_conf.h:52</code> <code>LV_MEM_SIZE</code></td>
+<td>别超过可用堆</td>
+</tr>
+<tr>
+<td>显示太慢</td>
+<td><code>my_disp_flush()</code> 改 DMA；或降 SPI</td>
+<td>看 FPS 判断</td>
+</tr>
+<tr>
+<td>触摸太慢/丢点</td>
+<td><code>my_touchpad_read()</code>；加 4.7k 上拉</td>
+<td>见《调试全记录》问题 8</td>
+</tr>
+<tr>
+<td>关掉 demo 省空间</td>
+<td><code>lv_conf.h:752</code> 改 0</td>
+<td>同时删 main.cpp 的调用</td>
+</tr>
+<tr>
+<td>换 Flash 分区</td>
+<td><code>platformio.ini</code> <code>board_build.partitions</code></td>
+<td>16MB 用 <code>default_16MB.csv</code></td>
+</tr>
+<tr>
+<td>加自己的库</td>
+<td><code>platformio.ini</code> 的 <code>lib_deps</code>，或整个放进 <code>lib/</code></td>
+<td>放 <code>lib/</code> 不会被覆盖</td>
+</tr>
+<tr>
+<td>加编译宏</td>
+<td><code>platformio.ini</code> 对应 env 的 <code>build_flags</code></td>
+<td><code>[env]</code> 是公共的</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="9-调试工具工程自带">9. 调试工具（工程自带）</h2>
+<h3 id="91-三个自检环境">9.1 三个自检环境</h3>
+<pre class="hljs"><code><div>pio run <span class="hljs-literal">-e</span> esp32s3<span class="hljs-literal">-n16r8-min</span>      <span class="hljs-literal">-t</span> upload   <span class="hljs-comment"># 板子活不活（无屏无 LVGL）</span>
+pio run <span class="hljs-literal">-e</span> esp32s3<span class="hljs-literal">-n16r8-diag</span>     <span class="hljs-literal">-t</span> upload   <span class="hljs-comment"># 引脚表 + 读屏 ID（10MHz）</span>
+pio run <span class="hljs-literal">-e</span> esp32s3<span class="hljs-literal">-n16r8-bringup</span>  <span class="hljs-literal">-t</span> upload   <span class="hljs-comment"># 红绿蓝白黑（10MHz）</span>
+pio run <span class="hljs-literal">-e</span> esp32s3<span class="hljs-literal">-n16r8</span>          <span class="hljs-literal">-t</span> upload   <span class="hljs-comment"># 正式 LVGL（80MHz）</span>
+</div></code></pre>
+<h3 id="92-崩溃了怎么定位">9.2 崩溃了怎么定位</h3>
+<pre class="hljs"><code><div><span class="hljs-comment"># 1) 从串口抄下 Backtrace 的地址（0x4200xxxx）</span>
+<span class="hljs-comment"># 2) 用 addr2line 定位到文件和行</span>
+<span class="hljs-variable">$tc</span> = <span class="hljs-string">&quot;<span class="hljs-variable">$env:USERPROFILE</span>\.platformio\packages\toolchain-xtensa-esp32s3\bin&quot;</span>
+&amp; <span class="hljs-string">&quot;<span class="hljs-variable">$tc</span>\xtensa-esp32s3-elf-addr2line.exe&quot;</span> <span class="hljs-literal">-pfiaC</span> <span class="hljs-literal">-e</span> .pio\build\esp32s3<span class="hljs-literal">-n16r8</span>\firmware.elf <span class="hljs-number">0</span>x42003bb4 <span class="hljs-number">0</span>x42003c89
+
+<span class="hljs-comment"># 3) 看崩溃指令</span>
+&amp; <span class="hljs-string">&quot;<span class="hljs-variable">$tc</span>\xtensa-esp32s3-elf-objdump.exe&quot;</span> <span class="hljs-literal">-d</span> <span class="hljs-literal">--start-address</span>=<span class="hljs-number">0</span>x42003b7c <span class="hljs-literal">--stop-address</span>=<span class="hljs-number">0</span>x42003bd0 .pio\build\esp32s3<span class="hljs-literal">-n16r8</span>\firmware.elf
+</div></code></pre>
+<blockquote>
+<p>这次就是靠它发现 <code>movi a2, 16</code> + <code>s32i a8, a2, 0</code>，定位到 TFT_eSPI 的 SPI 基址 bug。</p>
+</blockquote>
+<h3 id="93-屏不应答时">9.3 屏不应答时</h3>
+<pre class="hljs"><code><div>RDDID -&gt; FF FF FF FF     → SDA0 从没被拉低（模式/供电/复位/接线）
+RDDID -&gt; 00 77 96 xx     → 屏回了 ID，链路 OK
+</div></code></pre>
+<p>配合万用表量：4 脚(VCC)=3.3V、<strong>5 脚(IM0)=0V</strong>、6 脚(IM2)=3.3V、12 脚(RST)≈3.2V。</p>
+<hr>
+<h2 id="10-常量速查">10. 常量速查</h2>
+<pre class="hljs"><code><div>分辨率       360 × 360
+颜色格式     RGB565（16bit）
+SPI 模式     MODE0（TFT_SPI_MODE），MSB first
+显示命令     CASET=0x2A  PASET=0x2B  RAMWR=0x2C  MADCTL=0x36  INVON=0x21  DISPON=0x29
+触摸地址     0x5A (7bit)
+触摸寄存器   见 SensorLib/src/REG/CSTxxxConstants.h
+LVGL 缓冲    360*360/10 = 12960 px = 25.9KB
+Flash 占用   LVGL 版约 627KB / 6.25MB 分区
+RAM 占用     约 97KB / 320KB
+</div></code></pre>
+<hr>
+<h2 id="11-依赖关系谁依赖谁">11. 依赖关系（谁依赖谁）</h2>
+<pre class="hljs"><code><div>main.cpp
+ ├── TFT_eSPI.h ────────── lib/TFT_eSPI（工程内置，含 ST77916 初始化 + S3 补丁）
+ │     └── User_Setup.h（引脚/频率/驱动）
+ ├── lvgl.h ───────────── lib/lvgl（工程内置）
+ │     ├── lv_conf.h（16bit / 48KB / perf monitor / widgets demo）
+ │     └── demos/lv_demos.h
+ ├── Wire.h ───────────── Arduino-ESP32 内置
+ ├── TouchDrvCSTXXX.hpp ─ .pio/libdeps/&lt;env&gt;/SensorLib
+ └── SensorWireHelper.h ─ 同上
+</div></code></pre>
+<hr>
+<h2 id="12-易碎点清单改代码前先读">12. 易碎点清单（改代码前先读）</h2>
+<ol>
+<li><strong>不要把 <code>lib/TFT_eSPI</code> 换成官方版</strong> —— 会丢 ST77916 初始化序列，屏不亮。</li>
+<li><strong>不要恢复 <code>BOARD_HAS_PSRAM</code> / <code>memory_type=qio_opi</code></strong> —— 会让模块启动即复位。</li>
+<li><strong>不要改回 <code>SPI_PORT FSPI</code></strong> —— 会立刻 StoreProhibited（EXCVADDR=0x10）。</li>
+<li><strong><code>LV_COLOR_DEPTH</code> 必须是 16</strong> —— 和 <code>pushColors(..., swap=true)</code> 及 RGB565 匹配。</li>
+<li><strong>改引脚后三处要同步</strong>：<code>User_Setup.h</code>（显示）、<code>main.cpp</code>（触摸）、接线本身。</li>
+<li><strong><code>SensorLib</code> 在 <code>.pio</code> 里</strong> —— 删 <code>.pio</code> 会重新下载；若要长期改触摸驱动，把它复制进 <code>lib/</code>。</li>
+<li><strong>不要同时改多个变量</strong> —— 这次调试的最大教训就是一次只改一个东西。</li>
+</ol>
+<hr>
+<h2 id="13-接线速查卡打印出来贴桌上">13. 接线速查卡（打印出来贴桌上）</h2>
+<pre class="hljs"><code><div>                    ESP32-S3-WROOM-1-N16R8
+                 ┌──────────────────────────┐
+   屏 4  VCC ────┤ 3V3                      │
+   屏 3  GND ────┤ GND            GPIO7 ├──── 屏 2 LEDA（经 5.1Ω / MOS 驱动）
+   屏 11 SCK ────┤ GPIO12                  │
+   屏 10 SDA0────┤ GPIO11                  │
+   屏 13 CS  ────┤ GPIO10                  │
+   屏 14 DC  ────┤ GPIO9                   │
+   屏 12 RST ────┤ GPIO8                   │
+   屏 5  IM0 ────┤ GND    ⚠️ 必须 0V       │
+   屏 6  IM2 ────┤ 3V3                     │
+   屏 7/8/9  ────┤ 3V3（或悬空）           │
+   屏 1  TE  ────┤ 悬空                    │
+   屏 15 SCL ────┤ GPIO5                   │
+   屏 16 SDA ────┤ GPIO4                   │
+   屏 17 RST ────┤ GPIO6                   │
+   屏 18 INT ────┤ GPIO14                  │
+                 └──────────────────────────┘
+</div></code></pre>
+<p><strong>一句话记忆</strong>：显示 5 根信号（12/11/10/9/8）+ 电源 2 根（3V3/GND）+ 背光 1 根（7）+ 模式 2 根（5→GND、6→3V3）+ 触摸 4 根（5/4/6/14）。</p>
+<p><strong>上电前必量</strong>：4 脚 = 3.2V，<strong>5 脚 = 0V</strong>，6 脚 = 3.2V，12 脚 = 3.2V。</p>
+
+</body>
+</html>
